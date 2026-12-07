@@ -77,3 +77,10 @@ def test_sort_order():
     names = [st.name for st in statuses(skills, records)]
     # shown desc (3,3,2,1), then record_count desc (Beta 2 > Zeta 1), then name
     assert names == ["Beta", "Zeta", "Alpha", "Gamma"]
+
+
+def test_status_carries_focus_tools_hours():
+    s = Skill(name=S, path=Path("x.md"), area="robotics", claimed=2, tools=("Arduino",),
+              focus=("hardware",), hours="100+ h", working_toward=False)
+    [st] = statuses({S: s}, [])
+    assert (st.focus, st.tools, st.hours) == (("hardware",), ("Arduino",), "100+ h")

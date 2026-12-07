@@ -1,0 +1,28 @@
+# Public profile: published on the site and in the public PDFs.
+# Never add a phone number, address, city or birth date here: those live in
+# the private profile (outside this repo) and only reach the --full résumé.
+name: Rodjaym Nomorosa
+email: rnomorosa02@gmail.com
+linkedin: https://www.linkedin.com/in/rodjaym-nomorosa-425a56323/
+education:
+  - degree: BS Electronics Engineering (BSECE)
+    school: De La Salle University–Dasmariñas
+    expected: Aug 2028
+    concentration: Telecommunications, Microelectronics, Medical Electronics
+# DRAFTS: waiting for Rod's approval.
+summaries:
+  hardware: >-
+    Electronics engineering student who builds: robot arms, sumo bots, line followers
+    and an RC car, with 1,000+ hours on CNC, laser and 3D printing equipment. Looking
+    for a hardware, robotics or manufacturing internship.
+  process: >-
+    Electronics engineering student who turns builds into repeatable process: led
+    hardware for a student robotics org (8+ projects, a core team of 5, 20+ students
+    mentored), and tracks requirements and evidence on every project I run.
+  data: >-
+    Electronics engineering student who keeps technical work as clean, structured
+    data: this portfolio is generated from requirement-and-evidence records with
+    automated checks, and I build Python and AI tooling for my own workflow.
+certifications:
+  - 3D Printer, Drone, and 3D Scanner Operation & Maintenance (2024–present)
+  - MMU–DLSU Student Exchange, Multimedia University, Malaysia (2026)

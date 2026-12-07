@@ -11,8 +11,12 @@ export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
   header: [Component.TopNav()],
   afterBody: [],
+  // public contact: email and LinkedIn only (same values as data/profile-public.yml)
   footer: Component.Footer({
-    links: {},
+    links: {
+      Email: "mailto:rnomorosa02@gmail.com",
+      LinkedIn: "https://www.linkedin.com/in/rodjaym-nomorosa-425a56323/",
+    },
   }),
 }
 

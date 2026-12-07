@@ -20,6 +20,9 @@ class SkillStatus:
     has_proof: bool
     locked_hint: str | None
     records: tuple[str, ...]
+    focus: tuple[str, ...] = ()
+    tools: tuple[str, ...] = ()
+    hours: str | None = None
 
 
 def is_eligible(r: Record) -> bool:
@@ -62,6 +65,7 @@ def statuses(skills: dict[str, Skill], records: list[Record]) -> list[SkillStatu
             has_proof=any(_proves(r, name) for r in eligible),
             locked_hint=HINT if s.claimed > shown else None,
             records=tuple(r.slug for r in eligible),
+            focus=tuple(s.focus), tools=tuple(s.tools), hours=s.hours,
         ))
     out.sort(key=lambda st: (-st.shown, -st.record_count, st.name))
     return out
