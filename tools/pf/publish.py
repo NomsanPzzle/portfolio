@@ -13,23 +13,50 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=root, capture_output=True)
 
 
-def summary(root: Path) -> list[str]:
-    """`new:`, `changed:`, `removed:` and `media: <path> (<size>)` lines for content, quartz and data."""
+def _unpushed(root: Path) -> dict[str, str]:
+    """Committed but not on origin/v4 yet: {path: "new" | "changed" | "removed"}."""
+    if _git(root, "rev-parse", "--verify", "-q", "origin/v4").returncode != 0:
+        files = _git(root, "ls-files", "-z", "--", *WATCHED).stdout.decode("utf-8", "replace")
+        return {p: "new" for p in files.split("\0") if p}
+    out = _git(root, "diff", "--name-status", "-z", "origin/v4", "HEAD", "--", *WATCHED)
+    parts = out.stdout.decode("utf-8", "replace").split("\0")
+    changes, i = {}, 0
+    while i < len(parts) - 1:
+        code = parts[i]
+        if code.startswith(("R", "C")):  # rename/copy: old path, then new path
+            changes[parts[i + 1]] = "removed"
+            changes[parts[i + 2]] = "new"
+            i += 3
+            continue
+        changes[parts[i + 1]] = {"A": "new", "D": "removed"}.get(code[:1], "changed")
+        i += 2
+    return changes
+
+
+def _uncommitted(root: Path) -> dict[str, str]:
     r = _git(root, "status", "--porcelain", "-z", "-uall", "--", *WATCHED)
-    lines = []
+    changes = {}
     for entry in r.stdout.decode("utf-8", "replace").split("\0"):
         if len(entry) < 4:
             continue
         code, path = entry[:2], entry[3:]
-        if "D" in code:
-            lines.append(f"removed: {path}")
-        elif path.startswith("content/media/"):
-            mb = (root / path).stat().st_size / 1_000_000
-            lines.append(f"media: {path} ({mb:.1f} MB)")
-        elif code == "??" or "A" in code:
-            lines.append(f"new: {path}")
+        changes[path] = "removed" if "D" in code else "new" if code == "??" or "A" in code else "changed"
+    return changes
+
+
+def summary(root: Path) -> list[str]:
+    """What publish would send beyond origin/v4: unpushed commits plus uncommitted changes, as
+    `new:`, `changed:`, `removed:` and `media: <path> (<size>)` lines for content, quartz and data."""
+    changes = _unpushed(root)
+    for path, kind in _uncommitted(root).items():
+        changes[path] = "new" if changes.get(path) == "new" and kind != "removed" else kind
+    lines = []
+    for path in sorted(changes):
+        kind = changes[path]
+        if kind != "removed" and path.startswith("content/media/") and (root / path).exists():
+            lines.append(f"media: {path} ({(root / path).stat().st_size / 1_000_000:.1f} MB)")
         else:
-            lines.append(f"changed: {path}")
+            lines.append(f"{kind}: {path}")
     return lines
 
 

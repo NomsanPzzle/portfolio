@@ -56,3 +56,13 @@ def test_summary_lists_media_with_size(site_repo):
     (media / "auto mode.mp4").write_bytes(b"x" * 1_200_000)
     lines = summary(site_repo)
     assert "media: content/media/robot-arm/auto mode.mp4 (1.2 MB)" in lines
+
+
+def test_summary_includes_unpushed_commits(site_repo):
+    # nothing pushed yet: every committed file under content/ counts as new
+    assert "new: content/projects/robot-arm.md" in summary(site_repo)
+    git(site_repo, "push", "-q", "origin", "v4")
+    assert summary(site_repo) == []
+    (site_repo / "content/log/2026-12.md").write_text("- edited\n", encoding="utf-8")
+    git(site_repo, "commit", "-q", "-am", "local edit")
+    assert summary(site_repo) == ["changed: content/log/2026-12.md"]
