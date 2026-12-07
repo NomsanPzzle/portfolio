@@ -70,7 +70,6 @@ type TweenNode = {
 
 async function renderGraph(graph: HTMLElement, fullSlug: FullSlug) {
   const slug = simplifySlug(fullSlug)
-  const visited = getVisited()
   removeAllChildren(graph)
 
   let {
@@ -193,16 +192,21 @@ async function renderGraph(graph: HTMLElement, fullSlug: FullSlug) {
     {} as Record<(typeof cssVars)[number], string>,
   )
 
-  // calculate color
+  // calculate color: skills take their area colour (tag area/<x>), every other node is light grey
+  const AREA_COLORS: Record<string, string> = {
+    manufacturing: "#3b82f6",
+    electrical: "#22c55e",
+    robotics: "#a78bfa",
+    software: "#ec4899",
+    systems: "#f59e0b",
+    people: "#14b8a6",
+  }
   const color = (d: NodeData) => {
-    const isCurrent = d.id === slug
-    if (isCurrent) {
-      return computedStyleMap["--secondary"]
-    } else if (visited.has(d.id) || d.id.startsWith("tags/")) {
-      return computedStyleMap["--tertiary"]
-    } else {
-      return computedStyleMap["--gray"]
+    for (const tag of d.tags ?? []) {
+      const area = tag.startsWith("area/") ? AREA_COLORS[tag.slice(5)] : undefined
+      if (area) return area
     }
+    return "#dddddd"
   }
 
   function nodeRadius(d: NodeData) {
@@ -378,7 +382,8 @@ async function renderGraph(graph: HTMLElement, fullSlug: FullSlug) {
       interactive: false,
       eventMode: "none",
       text: n.text,
-      alpha: 0,
+      // same formula as the zoom handler at zoom 1, so opacityScale > 1 shows labels from the start
+      alpha: Math.max((opacityScale - 1) / 3.75, 0),
       anchor: { x: 0.5, y: 1.2 },
       style: {
         fontSize: fontSize * 15,

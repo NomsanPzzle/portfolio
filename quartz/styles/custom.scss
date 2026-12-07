@@ -1,3 +1,119 @@
 @use "./base.scss";
 
-// put your custom CSS here!
+// Portfolio: skill bars, project cards, requirements tables, graph page.
+
+$areas: (
+  manufacturing: #3b82f6,
+  electrical: #22c55e,
+  robotics: #a78bfa,
+  software: #ec4899,
+  systems: #f59e0b,
+  people: #14b8a6,
+);
+
+.pf-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1rem 0 2rem;
+}
+
+.pf-bar {
+  p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 0.25rem;
+  }
+  .pf-num {
+    color: var(--gray);
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-track {
+    display: flex;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .pf-fill {
+    display: block;
+    height: 6px;
+    border-radius: 3px 0 0 3px;
+    background: var(--gray);
+  }
+  .pf-locked {
+    display: block;
+    height: 6px;
+    box-sizing: border-box;
+    border: 1px dashed #f59e0b;
+    border-left: none;
+    border-radius: 0 3px 3px 0;
+  }
+  .pf-hint {
+    display: block;
+    color: #f59e0b;
+    font-size: 0.75rem;
+    margin-top: 0.2rem;
+  }
+  @each $area, $c in $areas {
+    &[data-area="#{$area}"] .pf-fill {
+      background: $c;
+    }
+  }
+}
+
+.pf-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.pf-card {
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  padding: 0 0.9rem 0.6rem;
+  overflow: hidden;
+  img {
+    display: block;
+    width: calc(100% + 1.8rem);
+    margin: 0 -0.9rem 0.5rem;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  h3 {
+    margin: 0.6rem 0 0.2rem;
+  }
+  p {
+    margin: 0.3rem 0;
+  }
+  .pf-meta {
+    color: var(--gray);
+    font-size: 0.85rem;
+  }
+}
+
+article table {
+  width: 100%;
+  border-collapse: collapse;
+  tbody tr:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
+
+body[data-slug="graph"] .center .graph .graph-outer {
+  height: 75vh;
+  .graph-container {
+    height: 100%;
+  }
+}
+
+body[data-slug="graph"] .center .graph > h3 {
+  display: none;
+}
+
+// the generated card grid already lists every project
+body[data-slug="projects/index"] .page-listing {
+  display: none;
+}
