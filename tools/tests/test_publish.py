@@ -52,7 +52,7 @@ def test_publish_refuses_without_origin(site_repo, capsys):
 
 def test_summary_lists_media_with_size(site_repo):
     media = site_repo / "content/media/robot-arm"
-    media.mkdir(parents=True)
+    media.mkdir(parents=True, exist_ok=True)
     (media / "auto mode.mp4").write_bytes(b"x" * 1_200_000)
     lines = summary(site_repo)
     assert "media: content/media/robot-arm/auto mode.mp4 (1.2 MB)" in lines

@@ -77,7 +77,7 @@ def _gps_jpeg(path: Path) -> None:
 def test_gps_photo_flagged(content):
     root = content.parent
     d = root / "content/media/robot-arm"
-    d.mkdir(parents=True)
+    d.mkdir(parents=True, exist_ok=True)
     _gps_jpeg(d / "phone.jpg")
     Image.new("RGB", (64, 64), "blue").save(d / "clean.jpg")
     v = guard(root, PRIVATE)
@@ -88,7 +88,7 @@ def test_gps_photo_flagged(content):
 def test_gps_clip_flagged(content):
     root = content.parent
     d = root / "content/media/robot-arm"
-    d.mkdir(parents=True)
+    d.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64:d=0.2",
                     "-metadata", "location=+14.32+120.94/", "-movflags", "use_metadata_tags",
                     "-y", str(d / "clip.mp4")], check=True)

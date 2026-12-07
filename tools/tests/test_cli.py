@@ -49,9 +49,9 @@ def test_media_private_destination(site_repo, tmp_path):
     from PIL import Image
     src = tmp_path / "IMG 1.jpg"
     Image.new("RGB", (40, 40)).save(src)
-    assert run(site_repo, "media", str(src), "--slug", "ccti", "--name", "lathe", "--private") == 0
-    assert (site_repo.parent / "private/media/ccti/lathe.jpg").exists()
-    assert not (site_repo / "content/media/ccti").exists()
+    assert run(site_repo, "media", str(src), "--slug", "client-job", "--name", "part", "--private") == 0
+    assert (site_repo.parent / "private/media/client-job/part.jpg").exists()
+    assert not (site_repo / "content/media/client-job").exists()
     assert run(site_repo, "media", str(src), "--slug", "robot-arm", "--name", "kit") == 0
     assert (site_repo / "content/media/robot-arm/kit.jpg").exists()
 

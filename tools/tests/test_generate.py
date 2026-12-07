@@ -77,7 +77,7 @@ def test_record_block_table(content):
 
 def test_record_block_gallery(content):
     media = content / "media/robot-arm"
-    media.mkdir(parents=True)
+    media.mkdir(parents=True, exist_ok=True)
     (media / "a.jpg").write_bytes(b"x")
     (media / "b.mp4").write_bytes(b"x")
     [r] = load_records(content)

@@ -105,7 +105,7 @@ def test_resume_compiles_one_page(site, tmp_path):
 def test_portfolio_compiles_with_project_page(site, tmp_path):
     from PIL import Image
     media = site / "content/media/robot-arm"
-    media.mkdir(parents=True)
+    media.mkdir(parents=True, exist_ok=True)
     Image.new("RGB", (320, 180), "gray").save(media / "cover.jpg")
     arm = site / "content/projects/robot-arm.md"
     arm.write_text(arm.read_text(encoding="utf-8").replace("cover:\n", "cover: media/robot-arm/cover.jpg\n"),
