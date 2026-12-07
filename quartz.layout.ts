@@ -38,8 +38,9 @@ export const defaultContentPageLayout: PageLayout = {
           depth: -1,
           scale: 2,
           opacityScale: 3,
-          repelForce: 0.6,
-          linkDistance: 40,
+          repelForce: 2.5,
+          centerForce: 0.15,
+          linkDistance: 70,
           showTags: false,
           fontSize: 0.7,
         },
@@ -69,7 +70,14 @@ export const defaultContentPageLayout: PageLayout = {
 
 // components for pages that display lists of pages  (e.g. tags or folders)
 export const defaultListPageLayout: PageLayout = {
-  beforeBody: [Component.Breadcrumbs(), Component.ArticleTitle(), Component.ContentMeta()],
+  beforeBody: [
+    Component.Breadcrumbs(),
+    Component.ArticleTitle(),
+    Component.ConditionalRender({
+      component: Component.ContentMeta(),
+      condition: (page) => !isGenerated(page),
+    }),
+  ],
   left: [
     Component.PageTitle(),
     Component.MobileOnly(Component.Spacer()),
