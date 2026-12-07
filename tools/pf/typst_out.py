@@ -88,6 +88,7 @@ def _detail(st: SkillStatus) -> str:
 
 
 RESUME_TEMPLATE = r"""
+#set document(date: none)
 #set page(paper: "a4", margin: (x: 1.4cm, y: 1.2cm))
 #set text(font: ("Segoe UI", "Arial", "Libertinus Serif"), size: 9.2pt)
 #set par(leading: 0.45em, spacing: 0.6em)
@@ -123,6 +124,7 @@ RESUME_TEMPLATE = r"""
 """
 
 PORTFOLIO_TEMPLATE = r"""
+#set document(date: none)
 #set page(paper: "a4", margin: 1.6cm)
 #set text(font: ("Segoe UI", "Arial", "Libertinus Serif"), size: 10pt)
 #set par(leading: 0.5em, spacing: 0.7em)
