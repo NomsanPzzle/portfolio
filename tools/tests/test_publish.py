@@ -1,0 +1,58 @@
+from pf.__main__ import main
+from pf.publish import summary
+
+from .conftest import git
+
+
+def run(root, *args):
+    return main(["--root", str(root), "--private", str(root.parent / "private"), *args])
+
+
+def commits(root):
+    return int(git(root, "rev-list", "--count", "HEAD").strip())
+
+
+def test_publish_without_yes_pushes_nothing(site_repo, capsys):
+    before = commits(site_repo)
+    assert run(site_repo, "publish") == 0
+    out = capsys.readouterr().out
+    assert "Nothing pushed. Rerun with --yes after Rod approves." in out
+    assert "new: content/index.md" in out
+    assert commits(site_repo) == before
+    assert git(site_repo.parent / "origin.git", "branch") == ""
+
+
+def test_publish_blocked_by_guard(site_repo, capsys):
+    p = site_repo / "content/projects/robot-arm.md"
+    p.write_text(p.read_text(encoding="utf-8") + "\nCall +63 900 123 4567\n", encoding="utf-8")
+    before = commits(site_repo)
+    assert run(site_repo, "publish", "--yes") == 1
+    assert commits(site_repo) == before
+    assert git(site_repo.parent / "origin.git", "branch") == ""
+
+
+def test_publish_yes_pushes_to_origin(site_repo):
+    assert run(site_repo, "publish", "--yes") == 0
+    assert "v4" in git(site_repo.parent / "origin.git", "branch")
+    assert git(site_repo, "log", "-1", "--format=%s").startswith("publish: ")
+
+
+def test_publish_never_adds_docs(site_repo):
+    (site_repo / "docs").mkdir()
+    (site_repo / "docs/x.md").write_text("career notes\n", encoding="utf-8")
+    assert run(site_repo, "publish", "--yes") == 0
+    assert "docs/x.md" not in git(site_repo, "ls-files")
+
+
+def test_publish_refuses_without_origin(site_repo, capsys):
+    git(site_repo, "remote", "remove", "origin")
+    assert run(site_repo, "publish", "--yes") == 1
+    assert "origin" in capsys.readouterr().out
+
+
+def test_summary_lists_media_with_size(site_repo):
+    media = site_repo / "content/media/robot-arm"
+    media.mkdir(parents=True)
+    (media / "auto mode.mp4").write_bytes(b"x" * 1_200_000)
+    lines = summary(site_repo)
+    assert "media: content/media/robot-arm/auto mode.mp4 (1.2 MB)" in lines
