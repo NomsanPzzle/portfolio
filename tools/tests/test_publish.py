@@ -66,3 +66,41 @@ def test_summary_includes_unpushed_commits(site_repo):
     (site_repo / "content/log/2026-12.md").write_text("- edited\n", encoding="utf-8")
     git(site_repo, "commit", "-q", "-am", "local edit")
     assert summary(site_repo) == ["changed: content/log/2026-12.md"]
+
+
+# --- review fix pass ---
+
+def test_publish_blocked_by_phone_in_unpushed_history(site_repo):
+    p = site_repo / "content/projects/robot-arm.md"
+    clean = p.read_text(encoding="utf-8")
+    p.write_text(clean + "\nCall +63 900 123 4567\n", encoding="utf-8")
+    git(site_repo, "commit", "-q", "-am", "oops")
+    p.write_text(clean, encoding="utf-8")  # fixed in the tree, still in history
+    assert run(site_repo, "publish", "--yes") == 1
+    assert git(site_repo.parent / "origin.git", "branch") == ""
+
+
+def test_history_scan_only_covers_unpushed_commits(site_repo):
+    p = site_repo / "content/projects/robot-arm.md"
+    clean = p.read_text(encoding="utf-8")
+    git(site_repo, "push", "-q", "origin", "v4")
+    p.write_text(clean + "\nCall +63 900 123 4567\n", encoding="utf-8")
+    git(site_repo, "commit", "-q", "-am", "oops")
+    p.write_text(clean, encoding="utf-8")
+    git(site_repo, "commit", "-q", "-am", "fix")
+    pushed = git(site_repo.parent / "origin.git", "rev-parse", "v4")
+    assert run(site_repo, "publish", "--yes") == 1
+    assert git(site_repo.parent / "origin.git", "rev-parse", "v4") == pushed
+
+
+def test_publish_refuses_off_v4(site_repo, capsys):
+    git(site_repo, "checkout", "-q", "-b", "other")
+    assert run(site_repo, "publish", "--yes") == 1
+    assert "v4" in capsys.readouterr().out
+    assert git(site_repo.parent / "origin.git", "branch") == ""
+
+
+def test_summary_covers_whole_repo(site_repo):
+    git(site_repo, "push", "-q", "origin", "v4")
+    (site_repo / "README.md").write_text("hello\n", encoding="utf-8")
+    assert "new: README.md" in summary(site_repo)

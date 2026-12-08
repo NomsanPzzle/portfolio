@@ -59,6 +59,17 @@ def _opt_str(value) -> str | None:
     return str(value).strip()
 
 
+def _lines(value) -> str:
+    """A YAML block string, or a list of lines, as one newline-joined string."""
+    if isinstance(value, (list, tuple)):
+        return "\n".join(str(x).strip() for x in value if str(x).strip())
+    return str(value or "").strip()
+
+
+def _is_url(item: str) -> bool:
+    return item.startswith(("http://", "https://"))
+
+
 def _skill_files(content: Path) -> list[Path]:
     return sorted((content / "skills").glob("*.md"))
 
@@ -98,7 +109,7 @@ def _record_from(p: Path, fm: dict) -> Record:
         org=str(fm.get("org") or ""),
         date_start=fm.get("date_start"),
         date_end=fm.get("date_end") or None,
-        my_part=str(fm.get("my_part") or "").strip(),
+        my_part=_lines(fm.get("my_part")),
         skills=tuple(SkillUse(skill_name(s.get("skill")), s.get("depth"))
                      for s in _tuple(fm.get("skills")) if isinstance(s, dict)),
         requirements=tuple(Requirement(str(q.get("id", "")), str(q.get("text", "")),
@@ -146,7 +157,7 @@ def _validate_skill(fm: dict) -> list[str]:
     return errs
 
 
-def _validate_record(fm: dict, known: set[str]) -> list[str]:
+def _validate_record(fm: dict, known: set[str], content: Path) -> list[str]:
     errs = []
     if not fm.get("title"):
         errs.append("missing title")
@@ -163,7 +174,7 @@ def _validate_record(fm: dict, known: set[str]) -> list[str]:
             continue
         if not isinstance(v, date):
             errs.append(f"{key} {v!r} is not a YYYY-MM-DD date")
-    if not str(fm.get("my_part") or "").strip():
+    if not _lines(fm.get("my_part")):
         errs.append("missing my_part")
     for s in _tuple(fm.get("skills")):
         if not isinstance(s, dict):
@@ -178,9 +189,16 @@ def _validate_record(fm: dict, known: set[str]) -> list[str]:
         if not isinstance(q, dict):
             errs.append(f"requirements item {q!r} is not {{id, text, evidence, status}}")
             continue
+        for e in _tuple(q.get("evidence")):
+            if not _is_url(str(e)) and not (content / str(e)).is_file():
+                errs.append(f"requirement {q.get('id')!r} evidence {str(e)!r} is not a file under "
+                            f"content/ or an https:// link")
         if q.get("status") not in STATUSES:
             errs.append(f"requirement {q.get('id')!r} status {q.get('status')!r} "
                         f"is not one of {', '.join(STATUSES)}")
+    for e in _tuple(fm.get("evidence")):
+        if not _is_url(str(e)) and not (content / str(e)).is_file():
+            errs.append(f"evidence {str(e)!r} is not a file under content/ or an https:// link")
     for x in _tuple(fm.get("external_proof")):
         if not isinstance(x, dict) or not x.get("proof"):
             errs.append(f"external_proof item {x!r} is not {{proof, skills}}")
@@ -216,7 +234,7 @@ def validate(content: Path) -> list[str]:
 
     for p in _record_files(content):
         if p in parsed:
-            errors += [f"{_rel(content, p)}: {e}" for e in _validate_record(parsed[p], known)]
+            errors += [f"{_rel(content, p)}: {e}" for e in _validate_record(parsed[p], known, content)]
 
     pages = {p.stem for p in parsed} | {_rel(content, p)[:-3] for p in parsed}
     for p in parsed:

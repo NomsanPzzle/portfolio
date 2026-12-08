@@ -9,7 +9,7 @@ from pathlib import Path
 from . import publish as pub
 from .cap import statuses
 from .generate import write_generated
-from .guard import guard
+from .guard import guard, guard_history, private_dir_for
 from .load import load_records, load_skills, validate
 from .media import ClipTooLong, process
 from .typst_out import compile_typ, load_profile, portfolio_typ, resume_typ
@@ -100,6 +100,16 @@ def _media(root: Path, private: Path, srcs: list[str], slug: str, name: str | No
 def _publish(root: Path, private: Path, yes: bool) -> int:
     if _build(root, private, quartz=False):
         return 1
+    problem = pub.branch_problem(root)
+    if problem:
+        print(f"publish stopped: {problem}")
+        return 1
+    leaks = guard_history(root, pub.unpushed_revs(root), None, private)
+    for v in leaks:
+        print(f"leak: {v}")
+    if leaks:
+        print("publish stopped: private data is in commits not pushed yet; rewrite those commits first")
+        return 1
     lines = pub.summary(root)
     print("Would publish:" if lines else "Nothing new to publish.")
     for line in lines:
@@ -119,7 +129,7 @@ def _publish(root: Path, private: Path, yes: bool) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="pf", description="Rod's portfolio tools")
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="the portfolio repo")
-    ap.add_argument("--private", type=Path, default=None, help="the private folder (default: sibling portfolio-private)")
+    ap.add_argument("--private", type=Path, default=None, help="the private folder (default: next to the repo)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validate")
     sub.add_parser("guard")
@@ -139,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     root = a.root.resolve()
-    private = (a.private or root.parent / "portfolio-private").resolve()
+    private = (a.private or private_dir_for(root)).resolve()
     if a.cmd == "validate":
         return _validate(root)
     if a.cmd == "guard":

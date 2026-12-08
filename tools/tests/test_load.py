@@ -65,3 +65,25 @@ def test_private_record_in_public_content_is_error(content):
     edit(content / "projects/robot-arm.md", "visibility: public", "visibility: private")
     errors = validate(content)
     assert any("private record inside public content" in e for e in errors), errors
+
+
+# --- review fix pass ---
+
+def test_my_part_as_yaml_list_joins_lines(content):
+    edit(content / "projects/robot-arm.md",
+         "my_part: |\n  I wrote the Arduino code.\n  I modeled the gripper.\n",
+         "my_part:\n  - I wrote the Arduino code.\n  - I modeled the gripper.\n")
+    r = load_records(content)[0]
+    assert r.my_part == "I wrote the Arduino code.\nI modeled the gripper."
+    assert validate(content) == []
+
+
+def test_evidence_must_exist(content):
+    edit(content / "projects/robot-arm.md", "evidence: []\nexternal",
+         'evidence: ["photo of white gripper", "https://youtu.be/x"]\nexternal')
+    edit(content / "projects/robot-arm.md", 'evidence: [], status: pending',
+         'evidence: ["media/robot-arm/missing.jpg"], status: pending')
+    errors = validate(content)
+    assert any("projects/robot-arm.md" in e and "photo of white gripper" in e for e in errors), errors
+    assert any("media/robot-arm/missing.jpg" in e for e in errors), errors
+    assert not any("youtu.be" in e for e in errors), errors

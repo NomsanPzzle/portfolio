@@ -5,7 +5,6 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-WATCHED = ("content", "quartz", "data")
 UPSTREAM = "jackyzha0/quartz"
 
 
@@ -13,12 +12,31 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=root, capture_output=True)
 
 
+def _has_origin_v4(root: Path) -> bool:
+    return _git(root, "rev-parse", "--verify", "-q", "origin/v4").returncode == 0
+
+
+def unpushed_revs(root: Path) -> list[str]:
+    """`git log` arguments for the commits a push of v4 would send."""
+    if _has_origin_v4(root):
+        return ["HEAD", "--not", "origin/v4"]
+    return ["HEAD", "--not", "--remotes=upstream"]
+
+
+def branch_problem(root: Path) -> str | None:
+    """None when the checked-out branch is v4; otherwise the reason."""
+    name = _git(root, "symbolic-ref", "-q", "--short", "HEAD").stdout.decode().strip()
+    if name != "v4":
+        return f"current branch is {name or '(detached HEAD)'}, not v4: switch to v4 first"
+    return None
+
+
 def _unpushed(root: Path) -> dict[str, str]:
     """Committed but not on origin/v4 yet: {path: "new" | "changed" | "removed"}."""
-    if _git(root, "rev-parse", "--verify", "-q", "origin/v4").returncode != 0:
-        files = _git(root, "ls-files", "-z", "--", *WATCHED).stdout.decode("utf-8", "replace")
+    if not _has_origin_v4(root):
+        files = _git(root, "ls-files", "-z").stdout.decode("utf-8", "replace")
         return {p: "new" for p in files.split("\0") if p}
-    out = _git(root, "diff", "--name-status", "-z", "origin/v4", "HEAD", "--", *WATCHED)
+    out = _git(root, "diff", "--name-status", "-z", "origin/v4", "HEAD")
     parts = out.stdout.decode("utf-8", "replace").split("\0")
     changes, i = {}, 0
     while i < len(parts) - 1:
@@ -34,19 +52,22 @@ def _unpushed(root: Path) -> dict[str, str]:
 
 
 def _uncommitted(root: Path) -> dict[str, str]:
-    r = _git(root, "status", "--porcelain", "-z", "-uall", "--", *WATCHED)
+    r = _git(root, "status", "--porcelain", "-z", "-uall")
     changes = {}
-    for entry in r.stdout.decode("utf-8", "replace").split("\0"):
+    entries = iter(r.stdout.decode("utf-8", "replace").split("\0"))
+    for entry in entries:
         if len(entry) < 4:
             continue
         code, path = entry[:2], entry[3:]
+        if code[0] in "RC":  # rename/copy: the old path follows
+            changes[next(entries, "")] = "removed"
         changes[path] = "removed" if "D" in code else "new" if code == "??" or "A" in code else "changed"
     return changes
 
 
 def summary(root: Path) -> list[str]:
     """What publish would send beyond origin/v4: unpushed commits plus uncommitted changes, as
-    `new:`, `changed:`, `removed:` and `media: <path> (<size>)` lines for content, quartz and data."""
+    `new:`, `changed:`, `removed:` and `media: <path> (<size>)` lines for the whole repo."""
     changes = _unpushed(root)
     for path, kind in _uncommitted(root).items():
         changes[path] = "new" if changes.get(path) == "new" and kind != "removed" else kind

@@ -71,7 +71,7 @@ def _gps_jpeg(path: Path) -> None:
     exif = Image.Exif()
     exif[0x010F] = "Apple"
     exif[0x8825] = {1: "N", 2: (14.0, 19.0, 12.0), 3: "E", 4: (120.0, 56.0, 24.0)}
-    img.save(path, exif=exif)
+    img.save(path, format="JPEG", exif=exif)
 
 
 def test_gps_photo_flagged(content):
@@ -94,3 +94,83 @@ def test_gps_clip_flagged(content):
                     "-y", str(d / "clip.mp4")], check=True)
     v = guard(root, PRIVATE)
     assert "media-metadata" in rules(v, "content/media/robot-arm/clip.mp4"), v
+
+
+# --- review fix pass: everything `git add -A` would push is scanned ---
+
+def test_whole_tree_is_scanned(content):
+    root = content.parent
+    write(root, "README.md", "ring +63 900 123 4567\n")
+    write(root, "quartz/components/x.tsx", "const n = '0900 123 4567'\n")
+    write(root, ".github/notes", "no extension: 09001234567\n")
+    _gps_jpeg(root / "snap.jpg")
+    v = guard(root, PRIVATE)
+    assert "phone" in rules(v, "README.md"), v
+    assert "phone" in rules(v, "quartz/components/x.tsx"), v
+    assert "phone" in rules(v, ".github/notes"), v
+    assert "media-metadata" in rules(v, "snap.jpg"), v
+
+
+def test_test_code_is_exempt_from_text_rules(content):
+    root = content.parent
+    write(root, "tools/tests/x.py", "PHONE = '+63 900 123 4567'\n")
+    assert rules(guard(root, PRIVATE), "tools/tests/x.py") == set()
+
+
+def test_git_ignored_files_are_not_scanned(site_repo):
+    write(site_repo, "docs/notes.md", "call +63 900 123 4567\n")
+    write(site_repo, "README.md", "call +63 900 123 4567\n")  # untracked but not ignored
+    v = guard(site_repo, PRIVATE, private_dir=site_repo.parent / "private")
+    assert rules(v, "docs/notes.md") == set()
+    assert "phone" in rules(v, "README.md"), v
+
+
+def test_more_phone_formats(content):
+    root = content.parent
+    for i, phone in enumerate(["+63-900-123-4567", "(0900) 123 4567", "0900.123.4567",
+                               "+63 (900) 123 4567"]):
+        write(root, f"content/log/q{i}.md", f"text {phone} text\n")
+    write(root, "content/log/hash.md", "sha512-ab09001234567cd and id 1209001234567890\n")
+    v = guard(root, PRIVATE)
+    for i in range(4):
+        assert "phone" in rules(v, f"content/log/q{i}.md"), v
+    assert rules(v, "content/log/hash.md") == set()
+
+
+def test_profile_phone_digits_without_prefix(content, tmp_path):
+    root = content.parent
+    private = tmp_path / "private"
+    write(private, "profile.yml", "phone: \"+63 900 765 4321\"\ncity: Testville\n")
+    write(root, "content/log/bare.md", "text me at 900 765 4321\n")
+    write(root, "content/log/other.md", "part 900 765 4322\n")
+    v = guard(root, PRIVATE, private_dir=private)
+    assert "phone" in rules(v, "content/log/bare.md"), v
+    assert rules(v, "content/log/other.md") == set()
+
+
+def test_media_metadata_checked_everywhere(content):
+    root = content.parent
+    d = root / "content/media/robot-arm"
+    d.mkdir(parents=True, exist_ok=True)
+    _gps_jpeg(d / "phone.jfif")
+    _gps_jpeg(root / "content/projects/inline.jpg")
+    (d / "raw.dng").write_bytes(b"\x13\x37 not an image " * 20)
+    v = guard(root, PRIVATE)
+    assert "media-metadata" in rules(v, "content/media/robot-arm/phone.jfif"), v
+    assert "media-metadata" in rules(v, "content/projects/inline.jpg"), v
+    assert "media-metadata" in rules(v, "content/media/robot-arm/raw.dng"), v
+
+
+def test_base64_is_not_an_address(content):
+    root = content.parent
+    write(root, "quartz/util/map.json", '{"x": "tkbWwLo+vNcnRBl/Lot97KVV0wg"}\n')
+    assert rules(guard(root, PRIVATE), "quartz/util/map.json") == set()
+
+
+def test_tool_code_may_name_the_private_folder(content):
+    root = content.parent
+    write(root, "tools/pf/x.py", 'DEFAULT = "portfolio-private"\n')
+    write(root, "tools/pf/y.py", 'CALL = "+63 900 123 4567"\n')
+    v = guard(root, PRIVATE)
+    assert rules(v, "tools/pf/x.py") == set()
+    assert "phone" in rules(v, "tools/pf/y.py"), v

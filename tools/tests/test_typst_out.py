@@ -50,8 +50,8 @@ def site(content):
     root = content.parent
     (root / "data").mkdir(exist_ok=True)
     (root / "data/profile-public.yml").write_text(yaml.safe_dump(PUBLIC), encoding="utf-8")
-    (root / "private").mkdir()
-    (root / "private/profile.yml").write_text(yaml.safe_dump(PRIVATE), encoding="utf-8")
+    (root.parent / "private").mkdir()
+    (root.parent / "private/profile.yml").write_text(yaml.safe_dump(PRIVATE), encoding="utf-8")
     (content / "roles/spear.md").write_text(ROLE, encoding="utf-8")
     (content / "skills/Process design.md").write_text(PROCESS_SKILL, encoding="utf-8")
     return root
@@ -74,7 +74,7 @@ def test_public_resume_has_no_phone_or_city(site):
 
 
 def test_full_resume_has_phone(site):
-    p = load_profile(site / "data/profile-public.yml", site / "private/profile.yml")
+    p = load_profile(site / "data/profile-public.yml", site.parent / "private/profile.yml")
     src = resume_typ(p, *inputs(site), "hardware")
     assert "+63 900 123 4567" in src and "Testville" in src
 
@@ -96,7 +96,7 @@ def test_fusion_spelling(site):
 
 
 def test_resume_compiles_one_page(site, tmp_path):
-    p = load_profile(site / "data/profile-public.yml", site / "private/profile.yml")
+    p = load_profile(site / "data/profile-public.yml", site.parent / "private/profile.yml")
     out = tmp_path / "resume.pdf"
     compile_typ(resume_typ(p, *inputs(site), "hardware"), out, root=site)
     assert len(PdfReader(str(out)).pages) == 1
