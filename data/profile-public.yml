@@ -9,12 +9,12 @@ education:
     school: De La Salle University–Dasmariñas
     expected: Aug 2028
     concentration: Telecommunications, Microelectronics, Medical Electronics
-# DRAFTS: waiting for Rod's approval.
+# Approved by Rod 2026-12-09. Name only projects that have a record.
 summaries:
   hardware: >-
-    Electronics engineering student who builds: robot arms, sumo bots, line followers
-    and an RC car, with 1,000+ hours on CNC, laser and 3D printing equipment. Looking
-    for a hardware, robotics or manufacturing internship.
+    Electronics engineering student who builds: a 4-DOF robot arm, and hardware for a
+    student robotics org, with 1,000+ hours on CNC, laser and 3D printing equipment.
+    Looking for a hardware, robotics or manufacturing internship.
   process: >-
     Electronics engineering student who turns builds into repeatable process: led
     hardware for a student robotics org (8+ projects, a core team of 5, 20+ students
