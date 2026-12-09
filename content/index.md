@@ -9,57 +9,63 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 <div class="pf-bar" data-area="robotics">
 
-[[Embedded programming]] <span class="pf-num">2 · 1</span>
+[[Embedded programming]] <span class="pf-num">3 · 1</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
-
-</div>
-
-<div class="pf-bar" data-area="manufacturing">
-
-[[FDM 3D printing]] <span class="pf-num">2 · 1</span>
-
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span></div>
 
 </div>
 
 <div class="pf-bar" data-area="manufacturing">
 
-[[Mechanical CAD]] <span class="pf-num">2 · 1</span>
+[[FDM 3D printing]] <span class="pf-num">3 · 1</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
 <div class="pf-bar" data-area="manufacturing">
 
-[[Mechanical assembly]] <span class="pf-num">2 · 1</span>
+[[Mechanical CAD]] <span class="pf-num">3 · 1</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
+
+</div>
+
+<div class="pf-bar" data-area="manufacturing">
+
+[[Mechanical assembly]] <span class="pf-num">3 · 1</span>
+
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span></div>
 
 </div>
 
 <div class="pf-bar" data-area="electrical">
 
-[[Motor and servo drive]] <span class="pf-num">2 · 1</span>
+[[Motor and servo drive]] <span class="pf-num">3 · 1</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span></div>
 
 </div>
 
 <div class="pf-bar" data-area="electrical">
 
-[[Sensors and signal input]] <span class="pf-num">2 · 1</span>
+[[Sensors and signal input]] <span class="pf-num">3 · 1</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span></div>
 
 </div>
 
 <div class="pf-bar" data-area="people">
 
-[[Teaching and mentoring]] <span class="pf-num">2 · 1</span>
+[[Teaching and mentoring]] <span class="pf-num">3 · 1</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:60%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -67,7 +73,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[AI tooling]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -83,7 +91,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[CNC machining]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -91,7 +101,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Circuit design and prototyping]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -99,7 +111,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Client quoting and delivery]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -107,7 +121,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Composite 3D printing]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:40%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -131,7 +147,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Design for manufacturing]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -147,7 +165,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Documentation]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -155,7 +175,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Laser cutting and engraving]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -171,7 +193,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Process design]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -179,7 +203,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Python]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -195,7 +221,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Robot integration]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:20%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 
@@ -211,7 +239,9 @@ Self-rated, capped by evidence: a level above 2 needs public records that prove 
 
 [[Team leadership]] <span class="pf-num">2 · 0</span>
 
-<div class="pf-track"><span class="pf-fill" style="width:40%"></span></div>
+<div class="pf-track"><span class="pf-fill" style="width:40%"></span><span class="pf-locked" style="width:40%"></span></div>
+
+<span class="pf-hint">1 more record unlocks this</span>
 
 </div>
 

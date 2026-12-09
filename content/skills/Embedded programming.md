@@ -1,7 +1,7 @@
 ---
 title: Embedded programming
 area: robotics
-claimed: 2
+claimed: 3
 tools: [Arduino C/C++]
 focus: [hardware]
 hours:
@@ -11,7 +11,7 @@ tags: [area/robotics]
 Programming microcontrollers that run robots.
 
 <!-- pf:start -->
-**Level 2 of 5 · claimed 2**
+**Level 3 of 5 · claimed 3**
 
 1 record, 1 core, no external proof
 

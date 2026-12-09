@@ -1,7 +1,7 @@
 ---
 title: Teaching and mentoring
 area: people
-claimed: 2
+claimed: 4
 tools: []
 focus: [process]
 hours:
@@ -11,9 +11,11 @@ tags: [area/people]
 Teaching classmates and juniors through builds.
 
 <!-- pf:start -->
-**Level 2 of 5 · claimed 2**
+**Level 3 of 5 · claimed 4**
 
 1 record, 0 core, no external proof
+
+*1 more record unlocks this*
 
 ### Backing records
 

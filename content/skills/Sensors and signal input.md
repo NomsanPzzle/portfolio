@@ -1,7 +1,7 @@
 ---
 title: Sensors and signal input
 area: electrical
-claimed: 2
+claimed: 3
 tools: []
 focus: [hardware]
 hours:
@@ -11,7 +11,7 @@ tags: [area/electrical]
 Reading potentiometers, IR, ultrasonic and other sensors.
 
 <!-- pf:start -->
-**Level 2 of 5 · claimed 2**
+**Level 3 of 5 · claimed 3**
 
 1 record, 0 core, no external proof
 
